@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RideX · AI Assist</title>
+<style>
+  :root {
+    --bg: #eef2ff; --card: #fff; --ink: #0f172a; --muted: #64748b; --line: #e7ecf4;
+    --blue: #2563eb; --green: #16a34a; --amber: #d97706; --red: #dc2626;
+    --radius: 16px; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); }
+  header { display: flex; gap: 16px; align-items: center; padding: 14px 28px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  header .spacer { flex: 1; }
+  header label { font-size: 12px; color: var(--muted); }
+  header input { width: 140px; }
+  header a { color: var(--blue); font-size: 14px; text-decoration: none; }
+  main { max-width: 960px; margin: 24px auto; padding: 0 20px 60px; }
+  nav { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  nav button { border: 1px solid var(--line); background: var(--card); padding: 8px 16px; border-radius: 999px; font: inherit; cursor: pointer; }
+  nav button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  section { display: none; }
+  section.on { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 15px; margin: 0 0 12px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input, select, textarea { font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  input.grow, textarea { flex: 1; min-width: 220px; }
+  textarea { width: 100%; min-height: 70px; resize: vertical; }
+  button.primary { background: var(--blue); color: #fff; border: 0; padding: 10px 18px; border-radius: 10px; font: inherit; cursor: pointer; }
+  button.ghost { background: #fff; border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; font: inherit; cursor: pointer; font-size: 13px; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .badge { display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #eef2ff; color: var(--blue); }
+  .badge.rules { background: #f0f0ee; color: var(--muted); }
+  .LOW { color: var(--green); } .MEDIUM { color: var(--amber); } .HIGH { color: var(--red); }
+  .meter { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 8px 0 4px; }
+  .meter > div { height: 100%; background: var(--green); transition: width .3s; }
+  .meter.MEDIUM > div { background: var(--amber); } .meter.HIGH > div { background: var(--red); }
+  .score { font-size: 34px; font-weight: 600; }
+  ul { margin: 6px 0 0; padding-left: 20px; } li { margin: 4px 0; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .error { color: var(--red); margin-top: 10px; font-size: 14px; white-space: pre-wrap; }
+  .chat { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .msg { padding: 10px 14px; border-radius: 12px; max-width: 85%; white-space: pre-wrap; }
+  .msg.me { align-self: flex-end; background: var(--blue); color: #fff; }
+  .msg.bot { align-self: flex-start; background: #f0f0ee; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .stat b { display: block; font-size: 22px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>RideX · AI Assist</h1>
+  <span class="badge rules" id="mode">advisory only</span>
+  <span class="spacer"></span>
+  <label for="admin">X-Admin-Id</label>
+  <input id="admin" value="admin-1" autocomplete="off">
+  <a href="/">← Back to Dashboard</a>
+  <a href="/login.html">Account</a>
+</header>
+
+<main>
+  <nav>
+    <button class="on" data-tab="review">Review assistant (admin)</button>
+    <button data-tab="copilot">Driver copilot</button>
+    <button data-tab="ops">Funnel &amp; expiry (admin)</button>
+  </nav>
+
+  <section id="review" class="on">
+    <div class="card">
+      <h2>Application brief</h2>
+      <div class="row">
+        <input id="rid" class="grow" placeholder="Driver UUID" autocomplete="off">
+        <button class="primary" id="loadBrief">Load brief</button>
+      </div>
+      <p class="muted">Risk scoring is rule-based and explainable. The assistant never approves or rejects: you decide.</p>
+      <div class="error" id="reviewErr"></div>
+    </div>
+    <div class="card" id="briefCard" hidden>
+      <div class="row"><span class="score" id="score"></span><span id="level"></span><span class="badge" id="rec"></span><span class="spacer"></span><span class="badge" id="gen"></span></div>
+      <div class="meter" id="meter"><div></div></div>
+      <p id="summary"></p>
+      <h2>Reviewer checklist</h2><ul id="checklist"></ul>
+      <h2 style="margin-top:16px">Risk factors</h2><ul id="factors"></ul>
+      <p class="muted" id="disclaimer"></p>
+    </div>
+    <div class="card" id="draftCard" hidden>
+      <h2>Draft a message to the driver</h2>
+      <div class="row">
+        <select id="decision"><option value="REQUEST_INFO">Request more info</option><option value="REJECT">Reject</option><option value="APPROVE">Approve</option></select>
+        <button class="primary" id="draftBtn">Draft message</button>
+      </div>
+      <textarea id="note" placeholder="Your note to the driver (required for reject / request info)" style="margin-top:10px"></textarea>
+      <div class="error" id="draftErr"></div>
+      <div id="draftOut" hidden>
+        <p class="muted">Drafted by <span class="badge" id="draftGen"></span>. Review before sending.</p>
+        <div class="msg bot" id="draftMsg"></div>
+        <button class="ghost" id="copyBtn" style="margin-top:8px">Copy</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="copilot">
+    <div class="card">
+      <h2>Ask about an application</h2>
+      <div class="row"><input id="did" class="grow" placeholder="Driver UUID" autocomplete="off"></div>
+      <div class="chat" id="chat" style="margin-top:14px"></div>
+      <div class="row" id="chips"></div>
+      <div class="row" style="margin-top:10px">
+        <input id="q" class="grow" maxlength="300" placeholder="e.g. Why was my application not approved?" autocomplete="off">
+        <button class="primary" id="ask">Ask</button>
+      </div>
+      <div class="error" id="chatErr"></div>
+    </div>
+  </section>
+
+  <section id="ops">
+    <div class="card">
+      <h2>Onboarding funnel</h2>
+      <div class="row"><button class="primary" id="loadFunnel">Refresh</button></div>
+      <div id="funnelOut" style="margin-top:14px"></div>
+      <div class="error" id="funnelErr"></div>
+    </div>
+    <div class="card">
+      <h2>Document expiry scan</h2>
+      <p class="muted">Runs daily at 02:00 IST. Suspends active drivers with expired documents and reminds those expiring soon.</p>
+      <button class="primary" id="runScan">Run scan now</button>
+      <pre id="scanOut" class="muted"></pre>
+      <div class="error" id="scanErr"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const api = '/api/v1';
+
+async function call(method, path, body, admin) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (admin) headers['X-Admin-Id'] = $('admin').value.trim();
+  const res = await fetch(api + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const list = Array.isArray(data.errors) ? '\n- ' + data.errors.join('\n- ') : '';
+    throw new Error((data.detail || data.title || res.statusText) + list);
+  }
+  return data;
+}
+function busy(btn, fn) {
+  return async (...a) => { btn.disabled = true; try { await fn(...a); } finally { btn.disabled = false; } };
+}
+function fill(ul, items) {
+  ul.replaceChildren(...items.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === b.dataset.tab));
+});
+
+// ---- review assistant
+$('loadBrief').onclick = busy($('loadBrief'), async () => {
+  $('reviewErr').textContent = ''; $('briefCard').hidden = true; $('draftCard').hidden = true;
+  try {
+    const b = await call('GET', `/admin/applications/${$('rid').value.trim()}/ai-brief`, null, true);
+    $('score').textContent = b.risk.score; $('level').textContent = b.risk.level + ' risk';
+    $('level').className = b.risk.level; $('rec').textContent = 'Suggests: ' + b.risk.recommendation.replaceAll('_', ' ').toLowerCase();
+    $('meter').className = 'meter ' + b.risk.level; $('meter').firstElementChild.style.width = b.risk.score + '%';
+    $('gen').textContent = 'written by ' + b.generatedBy; $('gen').className = 'badge ' + (b.generatedBy === 'ai' ? '' : 'rules');
+    $('summary').textContent = b.summary; $('disclaimer').textContent = b.disclaimer;
+    fill($('checklist'), b.checklist);
+    fill($('factors'), b.risk.factors.length ? b.risk.factors.map(f => `${f.description} (+${f.points}, ${f.severity})`) : ['No risk factors found']);
+    $('briefCard').hidden = false; $('draftCard').hidden = false; $('draftOut').hidden = true;
+  } catch (e) { $('reviewErr').textContent = e.message; }
+});
+$('draftBtn').onclick = busy($('draftBtn'), async () => {
+  $('draftErr').textContent = ''; $('draftOut').hidden = true;
+  try {
+    const d = await call('POST', `/admin/applications/${$('rid').value.trim()}/ai-draft`,
+      { decision: $('decision').value, note: $('note').value }, true);
+    $('draftMsg').textContent = d.message; $('draftGen').textContent = d.generatedBy; $('draftOut').hidden = false;
+  } catch (e) { $('draftErr').textContent = e.message; }
+});
+$('copyBtn').onclick = () => navigator.clipboard.writeText($('draftMsg').textContent);
+
+// ---- driver copilot
+function say(text, who) {
+  const m = document.createElement('div'); m.className = 'msg ' + who; m.textContent = text;
+  $('chat').appendChild(m); $('chat').scrollTop = $('chat').scrollHeight;
+}
+function chips(list) {
+  $('chips').replaceChildren(...list.map(t => {
+    const b = document.createElement('button'); b.className = 'ghost'; b.textContent = t;
+    b.onclick = () => { $('q').value = t; $('ask').click(); }; return b;
+  }));
+}
+chips(['What is my status?', 'What should I do next?', 'Which documents are missing?']);
+$('ask').onclick = busy($('ask'), async () => {
+  const q = $('q').value.trim(); if (!q) return;
+  $('chatErr').textContent = ''; say(q, 'me'); $('q').value = '';
+  try {
+    const a = await call('POST', `/drivers/${$('did').value.trim()}/assistant`, { question: q });
+    say(a.answer, 'bot'); chips(a.suggestedQuestions);
+  } catch (e) { $('chatErr').textContent = e.message; }
+});
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') $('ask').click(); });
+
+// ---- ops
+$('loadFunnel').onclick = busy($('loadFunnel'), async () => {
+  $('funnelErr').textContent = '';
+  try {
+    const f = await call('GET', '/admin/metrics/funnel', null, true);
+    const out = $('funnelOut'); out.replaceChildren();
+    const stats = document.createElement('div'); stats.className = 'stats';
+    [['Drivers', f.totalDrivers], ['Activation rate', f.activationRatePercent + '%'],
+     ['Resubmission rate', f.resubmissionRatePercent + '%'],
+     ['Avg. hours to decision', f.averageHoursToDecision == null ? '–' : f.averageHoursToDecision.toFixed(1)],
+     ['Stuck > 48h', f.stuckUnderReview.length]].forEach(([k, v]) => {
+      const d = document.createElement('div'); d.className = 'stat card'; d.style.margin = 0;
+      const b = document.createElement('b'); b.textContent = v; const s = document.createElement('span'); s.className = 'muted'; s.textContent = k;
+      d.append(b, s); stats.appendChild(d);
+    });
+    const t = document.createElement('table');
+    Object.entries(f.byStatus).forEach(([k, v]) => {
+      const r = t.insertRow(); r.insertCell().textContent = k.replaceAll('_', ' '); r.insertCell().textContent = v;
+    });
+    out.append(stats, t);
+  } catch (e) { $('funnelErr').textContent = e.message; }
+});
+$('runScan').onclick = busy($('runScan'), async () => {
+  $('scanErr').textContent = ''; $('scanOut').textContent = '';
+  try { $('scanOut').textContent = JSON.stringify(await call('POST', '/admin/maintenance/expiry-scan', null, true), null, 2); }
+  catch (e) { $('scanErr').textContent = e.message; }
+});
+</script>
+</body>
+</html>

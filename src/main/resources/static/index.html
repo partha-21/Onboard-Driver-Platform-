@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RideX · Driver Onboarding Operations</title>
+<style>
+  :root {
+    --bg-outer: linear-gradient(135deg, #dce5ff 0%, #eef2ff 50%, #d9e4ff 100%);
+    --navy-top: #04102d;
+    --navy-bot: #091d4a;
+    --surface: #f7f9fc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e7ecf4;
+    --blue: #2563eb;
+    --blue-soft: #eef4ff;
+    --green: #16a34a;
+    --green-soft: #eafaf0;
+    --amber: #d97706;
+    --amber-soft: #fff6e6;
+    --purple: #9333ea;
+    --purple-soft: #f6eeff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --radius: 16px;
+    --shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--bg-outer); }
+  body { padding: 18px; display: flex; justify-content: center; align-items: stretch; }
+
+  .app-shell {
+    width: 100%; max-width: 1440px; min-height: calc(100vh - 36px);
+    background: var(--surface); border-radius: 22px; overflow: hidden;
+    display: grid; grid-template-columns: 236px 1fr;
+    box-shadow: 0 24px 60px rgba(11, 28, 72, 0.14); border: 1px solid rgba(255,255,255,0.8);
+  }
+
+  /* ---- Sidebar ---- */
+  aside {
+    background: linear-gradient(180deg, var(--navy-top) 0%, var(--navy-bot) 100%);
+    color: #cbd5e1; padding: 22px 14px; display: flex; flex-direction: column; gap: 18px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 11px; padding: 4px 10px 10px;
+  }
+  .brand-badge {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px; letter-spacing: 0.5px;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.45);
+  }
+  .brand-title { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.1; }
+  .brand-sub { font-size: 11px; color: #94a3b8; }
+
+  .nav-group { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 11px; width: 100%;
+    background: transparent; border: 0; color: #94a3b8; font: inherit; font-size: 13.5px; font-weight: 500;
+    padding: 10px 13px; border-radius: 11px; cursor: pointer; text-align: left; transition: all .15s;
+    text-decoration: none;
+  }
+  .nav-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .nav-btn.on {
+    color: #fff; font-weight: 600;
+    background: linear-gradient(90deg, rgba(37,99,235,0.5) 0%, rgba(37,99,235,0.12) 100%);
+    box-shadow: inset 3px 0 0 #3b82f6;
+  }
+  .nav-btn svg { width: 17px; height: 17px; flex-shrink: 0; opacity: .9; }
+  .nav-pill {
+    margin-left: auto; background: #2563eb; color: #fff; font-size: 11px; font-weight: 600;
+    padding: 1px 7px; border-radius: 999px;
+  }
+  .nav-divider { height: 1px; background: rgba(255,255,255,0.08); margin: 8px 6px; }
+
+  .sidebar-footer {
+    border-top: 1px solid rgba(255,255,255,0.09); padding-top: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .admin-card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 10px 11px; display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #6366f1);
+    color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; position: relative;
+  }
+  .avatar-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: #22c55e; border: 2px solid #061436;
+    position: absolute; bottom: -1px; right: -1px;
+  }
+  .admin-input-wrap { flex: 1; min-width: 0; }
+  .admin-input-wrap label { display: block; font-size: 10.5px; color: #94a3b8; }
+  .admin-input-wrap input {
+    width: 100%; background: transparent; border: 0; color: #fff; font: inherit; font-size: 13px; font-weight: 600;
+    padding: 1px 0; outline: none; border-bottom: 1px dashed rgba(255,255,255,0.22);
+  }
+
+  /* ---- Main Workspace ---- */
+  .main-wrap { display: flex; flex-direction: column; min-width: 0; background: var(--surface); }
+  header.topbar {
+    background: var(--card); border-bottom: 1px solid var(--line);
+    padding: 16px 26px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .greeting h1 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
+  .greeting p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .meta-pill {
+    display: flex; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid var(--line);
+    border-radius: 12px; padding: 6px 12px; font-size: 12px;
+  }
+  .meta-pill b { display: block; font-size: 12.5px; color: var(--ink); }
+  .meta-pill span { color: var(--muted); font-size: 11px; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff;
+    display: grid; place-items: center; cursor: pointer; color: var(--ink); position: relative; transition: background .15s;
+  }
+  .icon-btn:hover { background: #f1f5f9; }
+  .icon-badge {
+    position: absolute; top: -2px; right: -2px; background: var(--red); color: #fff;
+    font-size: 10px; font-weight: 700; min-width: 17px; height: 17px; border-radius: 999px;
+    display: grid; place-items: center; padding: 0 4px;
+  }
+
+  main { padding: 22px 26px 36px; flex: 1; }
+  section.view { display: none; }
+  section.view.on { display: block; }
+
+  /* ---- KPI Row ---- */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .kpi-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+    position: relative; overflow: hidden;
+  }
+  .kpi-head { display: flex; align-items: center; gap: 10px; }
+  .kpi-ico {
+    width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .kpi-ico.amber { background: var(--amber-soft); color: var(--amber); }
+  .kpi-ico.green { background: var(--green-soft); color: var(--green); }
+  .kpi-ico.blue { background: var(--blue-soft); color: var(--blue); }
+  .kpi-ico.purple { background: var(--purple-soft); color: var(--purple); }
+  .kpi-label { font-size: 13px; font-weight: 600; color: #334155; }
+  .kpi-body { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+  .kpi-num { font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .kpi-trend {
+    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .kpi-trend.amber { background: var(--amber-soft); color: var(--amber); }
+  .kpi-trend.green { background: var(--green-soft); color: var(--green); }
+  .kpi-trend.blue { background: var(--blue-soft); color: var(--blue); }
+  .kpi-trend.purple { background: var(--purple-soft); color: var(--purple); }
+  .spark { width: 100%; height: 22px; display: block; margin-top: 2px; }
+
+  /* ---- 2-Column Home Grid ---- */
+  .dash-grid { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 18px; align-items: start; }
+  .stack { display: flex; flex-direction: column; gap: 18px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: var(--shadow);
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .card-head h2 { margin: 0; font-size: 15.5px; font-weight: 700; }
+  .link-btn {
+    background: none; border: 0; color: var(--blue); font: inherit; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; padding: 2px 6px; border-radius: 6px;
+  }
+  .link-btn:hover { background: var(--blue-soft); }
+
+  /* ---- Application Progress Cards ---- */
+  .app-list { display: flex; flex-direction: column; gap: 12px; }
+  .app-item {
+    border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+    background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+    transition: border-color .15s, box-shadow .15s; cursor: pointer;
+  }
+  .app-item:hover { border-color: #bfd3ff; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08); }
+  .app-top { display: flex; align-items: center; gap: 12px; }
+  .app-ico {
+    width: 38px; height: 38px; border-radius: 11px; background: #eef3ff; color: var(--blue);
+    display: grid; place-items: center; flex-shrink: 0; font-weight: 700; font-size: 13px;
+  }
+  .app-title { font-size: 14.5px; font-weight: 700; }
+  .app-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .status-pill {
+    margin-left: auto; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .st-REGISTERED, .st-PROFILE_COMPLETED { background: #eff6ff; color: #1d4ed8; }
+  .st-DOCUMENTS_SUBMITTED, .st-UNDER_REVIEW { background: var(--amber-soft); color: var(--amber); }
+  .st-MORE_INFO_REQUIRED { background: var(--purple-soft); color: var(--purple); }
+  .st-REJECTED, .st-SUSPENDED, .st-DEACTIVATED { background: var(--red-soft); color: var(--red); }
+  .st-APPROVED, .st-ACTIVE { background: var(--green-soft); color: var(--green); }
+
+  .prog-track {
+    height: 8px; border-radius: 999px; background: #e8eef8; margin: 12px 0 8px; overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%; border-radius: 999px; background: linear-gradient(90deg, #3b82f6, #2563eb); transition: width .3s;
+  }
+  .prog-fill.green { background: linear-gradient(90deg, #22c55e, #16a34a); }
+  .prog-fill.red { background: linear-gradient(90deg, #f97316, #dc2626); }
+  .app-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
+
+  /* ---- Funnel Chart Card ---- */
+  .perf-grid { display: grid; grid-template-columns: 185px 1fr; gap: 16px; align-items: end; }
+  .perf-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mini-stat { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 10px 11px; }
+  .mini-stat span { display: block; font-size: 11px; color: var(--muted); }
+  .mini-stat b { font-size: 18px; font-weight: 700; display: block; margin-top: 3px; }
+  .bar-chart {
+    height: 138px; display: flex; align-items: flex-end; gap: 8px; padding: 10px 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+  .bar-val { font-size: 10.5px; font-weight: 700; color: var(--ink); }
+  .bar-rect {
+    width: 100%; max-width: 24px; border-radius: 6px 6px 2px 2px; min-height: 4px;
+    background: linear-gradient(180deg, #3b82f6 0%, #0f2964 100%); transition: height .3s;
+  }
+  .bar-lbl { font-size: 10px; color: var(--muted); text-align: center; white-space: nowrap; }
+
+  /* ---- Activity & Notifications ---- */
+  .feed-list { display: flex; flex-direction: column; gap: 9px; }
+  .feed-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 12px; background: #fbfcfe; cursor: pointer;
+    transition: background .15s;
+  }
+  .feed-item:hover { background: #f1f6ff; }
+  .feed-ico {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+    background: #eaf1ff; color: var(--blue); font-size: 13px; font-weight: 700;
+  }
+  .feed-ico.green { background: var(--green-soft); color: var(--green); }
+  .feed-ico.amber { background: var(--amber-soft); color: var(--amber); }
+  .feed-ico.red { background: var(--red-soft); color: var(--red); }
+  .feed-ico.purple { background: var(--purple-soft); color: var(--purple); }
+  .feed-body { flex: 1; min-width: 0; }
+  .feed-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .feed-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .feed-time { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+
+  /* ---- Forms, Buttons, Tables ---- */
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 11px; }
+  .field label { font-size: 12px; font-weight: 600; color: #334155; }
+  input, select, textarea {
+    font: inherit; font-size: 13.5px; padding: 9px 12px; border: 1px solid var(--line);
+    border-radius: 10px; background: #fff; color: var(--ink); outline: none; transition: border-color .15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+  textarea { min-height: 76px; resize: vertical; }
+
+  .btn {
+    border: 0; border-radius: 10px; padding: 9px 15px; font: inherit; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: opacity .15s, background .15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+  .btn-success { background: var(--green); color: #fff; }
+  .btn-warn { background: var(--amber); color: #fff; }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .btn-ghost:hover:not(:disabled) { background: #f8fafc; }
+  .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+  .chip-row { display: flex; gap: 7px; flex-wrap: wrap; }
+  .chip {
+    background: #fff; border: 1px solid var(--line); color: #334155; padding: 6px 12px;
+    border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .chip.on { background: #091d4a; color: #fff; border-color: #091d4a; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+
+  .meter { height: 9px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 8px 0; }
+  .meter > div { height: 100%; transition: width .3s; background: var(--green); }
+  .meter.MEDIUM > div { background: var(--amber); }
+  .meter.HIGH > div { background: var(--red); }
+
+  .chat { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding: 6px 2px; }
+  .msg { padding: 10px 14px; border-radius: 13px; max-width: 82%; font-size: 13.5px; white-space: pre-wrap; line-height: 1.45; }
+  .msg.me { align-self: flex-end; background: var(--blue); color: #fff; }
+  .msg.bot { align-self: flex-start; background: #eef2f8; color: var(--ink); }
+
+  .alert-box {
+    padding: 10px 13px; border-radius: 11px; font-size: 12.5px; margin-top: 10px; white-space: pre-wrap;
+  }
+  .alert-err { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+  .alert-ok { background: var(--green-soft); color: var(--green); border: 1px solid #bbf7d0; }
+  .alert-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+  .dropzone {
+    border: 1.5px dashed #bfd3ff; border-radius: 12px; background: #f8fbff;
+    padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; cursor: pointer; margin-bottom: 12px; transition: border-color .15s, background .15s;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--blue); background: #eff6ff; }
+  .dropzone input[type="file"] { display: none; }
+  .file-link { color: var(--blue); font-weight: 600; font-size: 12px; margin-left: 8px; text-decoration: none; }
+  .file-link:hover { text-decoration: underline; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  ul.clean { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+  ul.clean li { margin: 4px 0; }
+
+  @media (max-width: 1120px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dash-grid, .grid-2, .perf-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 780px) {
+    body { padding: 0; }
+    .app-shell { grid-template-columns: 1fr; border-radius: 0; }
+    aside { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .nav-group { flex-direction: row; flex-wrap: wrap; }
+    .kpi-grid, .grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside>
+    <div class="brand">
+      <div class="brand-badge">RDX</div>
+      <div>
+        <div class="brand-title">RideX Ops</div>
+        <div class="brand-sub">Driver Onboarding</div>
+      </div>
+    </div>
+
+    <nav class="nav-group">
+      <button class="nav-btn on" data-view="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Home
+      </button>
+      <button class="nav-btn" data-view="onboarding">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+        Driver Onboarding
+      </button>
+      <button class="nav-btn" data-view="review">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Review Queue <span class="nav-pill" id="navReviewCount">0</span>
+      </button>
+      <button class="nav-btn" data-view="drivers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Drivers
+      </button>
+      <button class="nav-btn" data-view="copilot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Driver Copilot
+      </button>
+      <button class="nav-btn" data-view="ops">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+        Funnel &amp; Expiry
+      </button>
+      <div class="nav-divider"></div>
+      <a class="nav-btn" href="/ai-assistant.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Standalone AI Console
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-card">
+        <div class="avatar"><span id="adminInitials">A1</span><span class="avatar-dot"></span></div>
+        <div class="admin-input-wrap">
+          <label for="adminId" id="accountRoleLabel">Account</label>
+          <input id="adminId" value="admin-1" autocomplete="off">
+        </div>
+      </div>
+      <button class="nav-btn" id="logoutBtn" style="color:#fca5a5">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="greeting">
+        <h1 id="greetingTitle">Good Morning, Admin!</h1>
+        <p>Live driver onboarding pipeline, review queue, AI assistance, and expiry operations.</p>
+      </div>
+      <div class="topbar-right">
+        <div class="meta-pill">
+          <div><span class="muted">Active Drivers</span><b id="topActive">0</b></div>
+          <div style="width:1px;height:24px;background:var(--line)"></div>
+          <div><span class="muted">Pending Review</span><b id="topReview">0</b></div>
+        </div>
+        <button class="icon-btn" id="refreshBtn" title="Refresh live data">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+        <button class="icon-btn" id="bellBtn" title="View notifications & expiry ops">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="icon-badge" id="alertBadge" hidden>0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div id="globalBanner" class="alert-box" hidden style="margin-top:0;margin-bottom:16px"></div>
+
+      <!-- ==================== HOME / OVERVIEW ==================== -->
+      <section id="view-home" class="view on">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <div class="kpi-ico amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+              <div class="kpi-label">Total Applications</div>
+            </div>
+            <div class="kpi-body">
+              <div><div class="kpi-num" id="kpiTotal">0</div><div class="kpi-sub">All drivers</div></div>
+              <span class="kpi-trend amber" id="kpiTotalSub">0 in progress</span>
+            </div>
+            <svg class="spark" viewBox="0 0 220 26" preserveAspectRatio="none">
+              <path d="M0,20 C35,8 65,24 105,15 C145,6 175,21 220,10" fill="none" stroke="#f59e0b" stroke-width="2.4"/>
+              <path d="M0,20 C35,8 65,24 105,15 C145,6 175,21 220,10 L220,26 L0,26 Z" fill="rgba(245,158,11,0.12)"/>
+            </svg>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <div class="kpi-ico green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg></div>
+              <div class="kpi-label">Active Drivers</div>
+            </div>
+            <div class="kpi-body">
+              <div><div class="kpi-num" id="kpiActive">0</div><div class="kpi-sub">Live on platform</div></div>
+              <span class="kpi-trend green" id="kpiActiveRate">0% rate</span>
+            </div>
+            <svg class="spark" viewBox="0 0 220 26" preserveAspectRatio="none">
+              <path d="M0,22 C45,18 75,11 115,17 C155,22 185,8 220,12" fill="none" stroke="#16a34a" stroke-width="2.4"/>
+              <path d="M0,22 C45,18 75,11 115,17 C155,22 185,8 220,12 L220,26 L0,26 Z" fill="rgba(22,163,74,0.12)"/>
+            </svg>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <div class="kpi-ico blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+              <div class="kpi-label">Under Review</div>
+            </div>
+            <div class="kpi-body">
+              <div><div class="kpi-num" id="kpiReview">0</div><div class="kpi-sub">Awaiting decision</div></div>
+              <span class="kpi-trend blue" id="kpiDecisionTime">– avg hrs</span>
+            </div>
+            <svg class="spark" viewBox="0 0 220 26" preserveAspectRatio="none">
+              <path d="M0,18 C40,22 70,10 110,14 C150,19 180,6 220,15" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+              <path d="M0,18 C40,22 70,10 110,14 C150,19 180,6 220,15 L220,26 L0,26 Z" fill="rgba(37,99,235,0.12)"/>
+            </svg>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <div class="kpi-ico purple"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+              <div class="kpi-label">Needs Action / Stuck</div>
+            </div>
+            <div class="kpi-body">
+              <div><div class="kpi-num" id="kpiAttention">0</div><div class="kpi-sub">More info / Suspended</div></div>
+              <span class="kpi-trend purple" id="kpiResubmitRate">0% resubmit</span>
+            </div>
+            <svg class="spark" viewBox="0 0 220 26" preserveAspectRatio="none">
+              <path d="M0,21 C45,10 80,22 120,16 C160,10 190,19 220,9" fill="none" stroke="#9333ea" stroke-width="2.4"/>
+              <path d="M0,21 C45,10 80,22 120,16 C160,10 190,19 220,9 L220,26 L0,26 Z" fill="rgba(147,51,234,0.12)"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <h2>Recent Driver Applications</h2>
+                <button class="link-btn" data-jump="drivers">View All Drivers</button>
+              </div>
+              <div class="app-list" id="homeDriversList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Onboarding Funnel Performance</h2>
+                <button class="link-btn" data-jump="ops">Full Report</button>
+              </div>
+              <div class="perf-grid">
+                <div class="perf-stats">
+                  <div class="mini-stat"><span>Activation</span><b id="perfAct">0%</b></div>
+                  <div class="mini-stat"><span>Resubmit</span><b id="perfResub">0%</b></div>
+                  <div class="mini-stat"><span>Avg Decision</span><b id="perfHrs">–</b></div>
+                  <div class="mini-stat"><span>Stuck &gt;48h</span><b id="perfStuck">0</b></div>
+                </div>
+                <div class="bar-chart" id="funnelBars"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <h2>Recent Activity</h2>
+                <button class="link-btn" data-jump="review">Open Queue</button>
+              </div>
+              <div class="feed-list" id="activityFeed"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Notifications &amp; Expiry Alerts</h2>
+                <button class="link-btn" id="quickScanBtn">Run Expiry Scan</button>
+              </div>
+              <div class="feed-list" id="notificationsFeed"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== DRIVER ONBOARDING ==================== -->
+      <section id="view-onboarding" class="view">
+        <div class="grid-2">
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <h2>1. Driver Session / Registration</h2>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label for="regPhone">Mobile Phone (India 10-digit)</label><input id="regPhone" placeholder="9876543210"></div>
+                <div class="field"><label for="regEmail">Email Address</label><input id="regEmail" placeholder="arun@example.com"></div>
+              </div>
+              <div class="row">
+                <button class="btn btn-primary" id="btnRegister">Register Driver</button>
+                <span class="muted">or load existing UUID:</span>
+                <input id="activeDriverId" class="mono" placeholder="Driver UUID" style="flex:1;min-width:200px">
+                <button class="btn btn-ghost btn-sm" id="btnLoadDriver">Load</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>2. Complete Profile &amp; Licence</h2>
+                <span class="muted">Tips: licence ending `0000` flags check, `9999` simulates outage</span>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label for="profName">Full Name</label><input id="profName" placeholder="Arun Kumar"></div>
+                <div class="field"><label for="profCity">City</label><input id="profCity" placeholder="Coimbatore"></div>
+                <div class="field"><label for="profLic">Licence Number (2 letters + 13 digits)</label><input id="profLic" placeholder="TN0720110012345"></div>
+                <div class="field"><label for="profExp">Licence Expiry</label><input id="profExp" type="date"></div>
+              </div>
+              <button class="btn btn-primary" id="btnSaveProfile">Save Profile</button>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>3. Upload Documents</h2>
+              </div>
+              <div id="docPrereqHint" class="alert-box alert-warn" hidden style="margin-top:0;margin-bottom:12px">Complete &amp; save your profile in Step 2 above before uploading documents.</div>
+              <label class="dropzone" id="docDropzone" for="docFile">
+                <div>
+                  <strong style="font-size:13px;display:block" id="docFileLabel">Click or drag a file here to upload</strong>
+                  <span class="muted" id="docFileMeta">PDF, PNG, JPG, JPEG, or WEBP (max 10 MB)</span>
+                </div>
+                <span class="btn btn-ghost btn-sm">Choose File</span>
+                <input id="docFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp">
+              </label>
+              <div class="grid-3">
+                <div class="field">
+                  <label for="docType">Document Type</label>
+                  <select id="docType">
+                    <option value="DRIVING_LICENCE">DRIVING_LICENCE (expiry)</option>
+                    <option value="VEHICLE_RC">VEHICLE_RC (expiry)</option>
+                    <option value="INSURANCE">INSURANCE (expiry)</option>
+                    <option value="PERMIT">PERMIT (AUTO/CAB)</option>
+                    <option value="ID_PROOF">ID_PROOF</option>
+                    <option value="PROFILE_PHOTO">PROFILE_PHOTO</option>
+                  </select>
+                </div>
+                <div class="field"><label for="docExp">Expiry Date (if required)</label><input id="docExp" type="date"></div>
+                <div class="field"><label for="docRef">Or Storage Key (optional)</label><input id="docRef" placeholder="Leave blank when uploading file"></div>
+              </div>
+              <button class="btn btn-primary" id="btnUploadDoc">Upload Document</button>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h2>4. Register Vehicle</h2></div>
+              <div class="grid-3">
+                <div class="field">
+                  <label for="vehType">Vehicle Type</label>
+                  <select id="vehType">
+                    <option value="BIKE">BIKE</option>
+                    <option value="AUTO">AUTO (requires PERMIT)</option>
+                    <option value="CAB">CAB (requires PERMIT)</option>
+                  </select>
+                </div>
+                <div class="field"><label for="vehReg">Registration No.</label><input id="vehReg" placeholder="TN38AB1234"></div>
+                <div class="field"><label for="vehModel">Model</label><input id="vehModel" placeholder="Honda Shine"></div>
+              </div>
+              <div class="row">
+                <button class="btn btn-primary" id="btnAddVehicle">Add Vehicle</button>
+                <button class="btn btn-success" id="btnSubmitApp" style="margin-left:auto">5. Submit Application</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <h2>Live Application Status</h2>
+                <span class="status-pill st-REGISTERED" id="onbStatusPill">No driver selected</span>
+              </div>
+              <div id="onbFeedback" class="alert-box" hidden></div>
+              <div id="onbSummaryBody" class="muted">Register a driver or load a UUID on the left to manage their onboarding progress.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== REVIEW QUEUE & ADMIN ==================== -->
+      <section id="view-review" class="view">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">
+            <h2>Applications by Stage</h2>
+            <div class="chip-row" id="statusFilterChips"></div>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr><th>Driver</th><th>City</th><th>Status</th><th>Documents</th><th>Vehicles</th><th>Updated</th><th></th></tr>
+              </thead>
+              <tbody id="queueTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2" id="inspectorGrid" hidden>
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 id="inspTitle">Driver Inspector</h2>
+                  <div class="mono muted" id="inspUuid"></div>
+                </div>
+                <span class="status-pill" id="inspStatus"></span>
+              </div>
+              <div id="inspDetails"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h2>Admin Decisions</h2></div>
+              <div class="field">
+                <label for="adminActionReason">Reason / Note (required for Reject, Request Info, Suspend, Deactivate)</label>
+                <textarea id="adminActionReason" placeholder="e.g. Insurance document is blurry; please re-upload"></textarea>
+              </div>
+              <div class="field">
+                <label>Documents to Mark Rejected (for Reject / Request Info)</label>
+                <div class="chip-row" id="docFlagChips"></div>
+              </div>
+              <div class="row" style="margin-top:10px">
+                <button class="btn btn-success btn-sm" data-admin-act="approve">Approve</button>
+                <button class="btn btn-warn btn-sm" data-admin-act="request-info">Request Info</button>
+                <button class="btn btn-danger btn-sm" data-admin-act="reject">Reject</button>
+                <button class="btn btn-primary btn-sm" data-admin-act="activate">Activate</button>
+                <button class="btn btn-warn btn-sm" data-admin-act="suspend">Suspend</button>
+                <button class="btn btn-success btn-sm" data-admin-act="reinstate">Reinstate</button>
+                <button class="btn btn-danger btn-sm" data-admin-act="deactivate">Deactivate</button>
+              </div>
+              <div id="adminActionFeedback" class="alert-box" hidden></div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-head">
+                <h2>AI Review Brief &amp; Risk Score</h2>
+                <button class="btn btn-primary btn-sm" id="btnLoadBrief">Load AI Brief</button>
+              </div>
+              <div id="briefBody" class="muted">Click "Load AI Brief" to inspect deterministic risk factors and reviewer checklist.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h2>Draft Driver Message</h2></div>
+              <div class="row" style="margin-bottom:10px">
+                <select id="draftDecision">
+                  <option value="REQUEST_INFO">REQUEST_INFO</option>
+                  <option value="REJECT">REJECT</option>
+                  <option value="APPROVE">APPROVE</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="btnDraftMsg">Generate Draft</button>
+              </div>
+              <div id="draftResult" class="muted">Uses the note from Admin Decisions (or leave blank for Approve).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== DRIVERS DIRECTORY ==================== -->
+      <section id="view-drivers" class="view">
+        <div class="card">
+          <div class="card-head">
+            <h2>All Drivers Directory</h2>
+            <input id="driverSearch" placeholder="Search by name, city, status, or UUID..." style="width:290px">
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr><th>Driver</th><th>Licence</th><th>Stage</th><th>Progress</th><th>Vehicles</th><th>Alerts</th><th></th></tr>
+              </thead>
+              <tbody id="allDriversBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== DRIVER COPILOT ==================== -->
+      <section id="view-copilot" class="view">
+        <div class="card" style="max-width:860px">
+          <div class="card-head">
+            <h2>Driver Application Copilot</h2>
+            <select id="copilotDriverSelect" style="min-width:260px"></select>
+          </div>
+          <p class="muted" style="margin-top:0">Answers grounded strictly in the selected driver's application state (rate-limited to 10 requests/minute).</p>
+          <div class="chat" id="copilotChat"></div>
+          <div class="chip-row" id="copilotChips" style="margin:10px 0"></div>
+          <div class="row">
+            <input id="copilotInput" placeholder="Ask e.g. Why was my application not approved?" maxlength="300" style="flex:1">
+            <button class="btn btn-primary" id="copilotSendBtn">Send</button>
+          </div>
+          <div id="copilotErr" class="alert-box alert-err" hidden></div>
+        </div>
+      </section>
+
+      <!-- ==================== EXPIRY & OPS ==================== -->
+      <section id="view-ops" class="view">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Funnel Stage Breakdown</h2>
+              <button class="btn btn-ghost btn-sm" id="opsRefreshBtn">Refresh</button>
+            </div>
+            <table>
+              <thead><tr><th>Status</th><th>Drivers</th></tr></thead>
+              <tbody id="funnelTableBody"></tbody>
+            </table>
+            <div style="margin-top:14px">
+              <strong style="font-size:13px">Stuck Under Review (&gt; 48h)</strong>
+              <ul class="clean" id="stuckList"></ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Document Expiry Scanner</h2>
+              <button class="btn btn-primary btn-sm" id="opsScanBtn">Run Expiry Scan Now</button>
+            </div>
+            <p class="muted">Scheduled daily at 02:00 IST. Suspends active drivers with expired licences/documents and sends reminders at 30, 14, 7, 3, and 1 days remaining.</p>
+            <div id="opsScanOut" class="alert-box" hidden></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const API = '/api/v1';
+
+const STATUSES = [
+  'REGISTERED','PROFILE_COMPLETED','DOCUMENTS_SUBMITTED','UNDER_REVIEW',
+  'MORE_INFO_REQUIRED','REJECTED','APPROVED','ACTIVE','SUSPENDED','DEACTIVATED'
+];
+
+const PROGRESS_MAP = {
+  REGISTERED: 12, PROFILE_COMPLETED: 30, DOCUMENTS_SUBMITTED: 48, UNDER_REVIEW: 65,
+  MORE_INFO_REQUIRED: 55, REJECTED: 40, APPROVED: 85, ACTIVE: 100, SUSPENDED: 70, DEACTIVATED: 100
+};
+
+let state = {
+  account: null,
+  drivers: [],
+  funnel: null,
+  selectedQueueStatus: 'UNDER_REVIEW',
+  inspectedId: null,
+  activeDriverId: localStorage.getItem('ridex_driver_id') || '',
+  lastScan: null
+};
+
+// ---- Helpers
+function adminHeaders() {
+  return { 'X-Admin-Id': $('adminId').value.trim() || 'admin-1' };
+}
+
+async function apiCall(method, path, body, isAdmin = false) {
+  const headers = { 'Content-Type': 'application/json' };
+  const tok = localStorage.getItem('ridex_auth_token');
+  if (tok) headers['Authorization'] = 'Bearer ' + tok;
+  if (isAdmin) Object.assign(headers, adminHeaders());
+  const res = await fetch(API + path, {
+    method, headers, body: body !== undefined && body !== null ? JSON.stringify(body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const errs = Array.isArray(data.errors) ? '\n• ' + data.errors.join('\n• ') : '';
+    const req = data.requestId ? ` (ref: ${data.requestId})` : '';
+    throw new Error((data.detail || data.title || res.statusText) + errs + req);
+  }
+  return data;
+}
+
+async function apiUpload(path, formData) {
+  const headers = {};
+  const tok = localStorage.getItem('ridex_auth_token');
+  if (tok) headers['Authorization'] = 'Bearer ' + tok;
+  const res = await fetch(API + path, { method: 'POST', headers, body: formData });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const errs = Array.isArray(data.errors) ? '\n• ' + data.errors.join('\n• ') : '';
+    const req = data.requestId ? ` (ref: ${data.requestId})` : '';
+    throw new Error((data.detail || data.title || res.statusText) + errs + req);
+  }
+  return data;
+}
+
+function setBanner(el, msg, ok = true) {
+  if (!msg) { el.hidden = true; return; }
+  el.hidden = false;
+  el.className = 'alert-box ' + (ok ? 'alert-ok' : 'alert-err');
+  el.textContent = msg;
+}
+
+function fmtDate(iso) {
+  if (!iso) return '–';
+  const d = new Date(iso);
+  return isNaN(d) ? iso : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function fmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+}
+
+function initials(name) {
+  if (!name) return 'DR';
+  return name.trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+}
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function statusPill(status) {
+  return el('span', `status-pill st-${status}`, status.replaceAll('_', ' '));
+}
+
+function futureDate(years = 3) {
+  const d = new Date(); d.setFullYear(d.getFullYear() + years);
+  return d.toISOString().slice(0, 10);
+}
+
+// ---- Navigation
+function switchView(view) {
+  document.querySelectorAll('nav .nav-btn[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  document.querySelectorAll('section.view').forEach(s => s.classList.toggle('on', s.id === `view-${view}`));
+}
+
+document.querySelectorAll('nav .nav-btn[data-view]').forEach(b => {
+  b.onclick = () => switchView(b.dataset.view);
+});
+document.querySelectorAll('[data-jump]').forEach(b => {
+  b.onclick = () => switchView(b.dataset.jump);
+});
+$('bellBtn').onclick = () => switchView('ops');
+
+function updateGreeting() {
+  const h = new Date().getHours();
+  const part = h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening';
+  const name = state.account ? state.account.fullName : ($('adminId').value.trim() || 'Admin');
+  $('greetingTitle').textContent = `${part}, ${name}!`;
+  $('adminInitials').textContent = initials(name.replace(/[^a-zA-Z0-9 ]/g, ' '));
+}
+$('adminId').addEventListener('input', updateGreeting);
+
+$('logoutBtn').onclick = async () => {
+  const tok = localStorage.getItem('ridex_auth_token');
+  if (tok) {
+    await fetch('/api/v1/auth/logout', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + tok }
+    }).catch(() => {});
+  }
+  localStorage.removeItem('ridex_auth_token');
+  localStorage.removeItem('ridex_account');
+  localStorage.removeItem('ridex_driver_id');
+  window.location.href = '/login.html';
+};
+
+// ---- Data loading
+async function refreshAll() {
+  setBanner($('globalBanner'), '');
+  try {
+    if (state.account?.role === 'DRIVER') {
+      if (state.activeDriverId) {
+        const cur = await apiCall('GET', `/drivers/${state.activeDriverId}/onboarding-status`);
+        state.drivers = [cur];
+        renderOnboardingSummary(cur);
+        syncDriverSelects();
+      }
+      return;
+    }
+    const [drivers, funnel] = await Promise.all([
+      apiCall('GET', '/admin/applications/all', null, true),
+      apiCall('GET', '/admin/metrics/funnel', null, true)
+    ]);
+    state.drivers = drivers;
+    state.funnel = funnel;
+    renderHome();
+    renderQueue();
+    renderDirectory();
+    renderOps();
+    syncDriverSelects();
+    if (state.inspectedId) {
+      const updated = state.drivers.find(d => d.driverId === state.inspectedId);
+      if (updated) renderInspector(updated);
+    }
+    if (state.activeDriverId) {
+      const cur = state.drivers.find(d => d.driverId === state.activeDriverId);
+      if (cur) renderOnboardingSummary(cur);
+    }
+  } catch (err) {
+    setBanner($('globalBanner'), err.message, false);
+  }
+}
+
+// ---- Home view rendering
+function renderHome() {
+  const f = state.funnel;
+  if (!f) return;
+  const by = f.byStatus || {};
+  const reviewCount = by.UNDER_REVIEW || 0;
+  const activeCount = by.ACTIVE || 0;
+  const attention = (by.MORE_INFO_REQUIRED || 0) + (by.REJECTED || 0) + (by.SUSPENDED || 0) + f.stuckUnderReview.length;
+  const inProgress = (by.REGISTERED || 0) + (by.PROFILE_COMPLETED || 0) + (by.DOCUMENTS_SUBMITTED || 0) + (by.APPROVED || 0);
+
+  $('kpiTotal').textContent = f.totalDrivers;
+  $('kpiTotalSub').textContent = `${inProgress} in progress`;
+  $('kpiActive').textContent = activeCount;
+  $('kpiActiveRate').textContent = `${f.activationRatePercent}% rate`;
+  $('kpiReview').textContent = reviewCount;
+  $('kpiDecisionTime').textContent = f.averageHoursToDecision == null ? '– avg hrs' : `${f.averageHoursToDecision.toFixed(1)}h avg`;
+  $('kpiAttention').textContent = attention;
+  $('kpiResubmitRate').textContent = `${f.resubmissionRatePercent}% resubmit`;
+
+  $('navReviewCount').textContent = reviewCount;
+  $('topActive').textContent = activeCount;
+  $('topReview').textContent = reviewCount;
+
+  // Funnel mini-stats & bar chart
+  $('perfAct').textContent = `${f.activationRatePercent}%`;
+  $('perfResub').textContent = `${f.resubmissionRatePercent}%`;
+  $('perfHrs').textContent = f.averageHoursToDecision == null ? '–' : `${f.averageHoursToDecision.toFixed(1)}h`;
+  $('perfStuck').textContent = f.stuckUnderReview.length;
+
+  const chartStages = [
+    ['REG', by.REGISTERED || 0],
+    ['PROF', by.PROFILE_COMPLETED || 0],
+    ['REV', by.UNDER_REVIEW || 0],
+    ['INFO', (by.MORE_INFO_REQUIRED || 0) + (by.REJECTED || 0)],
+    ['APPR', by.APPROVED || 0],
+    ['ACT', by.ACTIVE || 0],
+    ['SUSP', by.SUSPENDED || 0]
+  ];
+  const maxVal = Math.max(1, ...chartStages.map(c => c[1]));
+  const bars = $('funnelBars');
+  bars.replaceChildren(...chartStages.map(([lbl, val]) => {
+    const col = el('div', 'bar-col');
+    const v = el('span', 'bar-val', String(val));
+    const r = el('div', 'bar-rect');
+    r.style.height = Math.max(4, Math.round((val / maxVal) * 86)) + 'px';
+    const l = el('span', 'bar-lbl', lbl);
+    col.append(v, r, l);
+    return col;
+  }));
+
+  // Recent driver cards (top 4 newest)
+  const sorted = [...state.drivers].sort((a, b) => {
+    const ta = a.history?.length ? a.history[a.history.length - 1].at : '';
+    const tb = b.history?.length ? b.history[b.history.length - 1].at : '';
+    return tb.localeCompare(ta);
+  });
+  const list = $('homeDriversList');
+  if (!sorted.length) {
+    const empty = el('div', 'muted', 'No drivers yet. Register a driver in Driver Onboarding to get started.');
+    list.replaceChildren(empty);
+  } else {
+    list.replaceChildren(...sorted.slice(0, 4).map(d => {
+      const card = el('div', 'app-item');
+      const top = el('div', 'app-top');
+      top.append(el('div', 'app-ico', initials(d.fullName)));
+      const info = el('div');
+      info.append(
+        el('div', 'app-title', d.fullName || 'Unnamed Applicant'),
+        el('div', 'app-meta', `${d.city || 'No city yet'} · ${d.driverId.slice(0, 8)}`)
+      );
+      top.append(info, statusPill(d.status));
+
+      const pct = PROGRESS_MAP[d.status] || 15;
+      const track = el('div', 'prog-track');
+      const fill = el('div', 'prog-fill ' + (d.status === 'ACTIVE' || d.status === 'APPROVED' ? 'green' : (d.status === 'REJECTED' || d.status === 'SUSPENDED' ? 'red' : '')));
+      fill.style.width = pct + '%';
+      track.append(fill);
+
+      const foot = el('div', 'app-foot');
+      const activeDocs = (d.documents || []).filter(doc => doc.status !== 'SUPERSEDED').length;
+      foot.append(
+        el('span', '', `${activeDocs} doc(s) · ${(d.vehicles || []).length} vehicle(s)`),
+        el('span', '', `${pct}% lifecycle`)
+      );
+      card.append(top, track, foot);
+      card.onclick = () => openInspector(d.driverId);
+      return card;
+    }));
+  }
+
+  // Recent Activity feed (real history events across all drivers)
+  const events = [];
+  for (const d of state.drivers) {
+    for (const h of (d.history || [])) {
+      events.push({ driver: d, entry: h });
+    }
+  }
+  events.sort((a, b) => (b.entry.at || '').localeCompare(a.entry.at || ''));
+  const actFeed = $('activityFeed');
+  if (!events.length) {
+    actFeed.replaceChildren(el('div', 'muted', 'No status transitions recorded yet.'));
+  } else {
+    actFeed.replaceChildren(...events.slice(0, 6).map(({ driver, entry }) => {
+      const item = el('div', 'feed-item');
+      const cls = entry.to === 'ACTIVE' || entry.to === 'APPROVED' ? 'green'
+        : entry.to === 'REJECTED' || entry.to === 'SUSPENDED' ? 'red'
+        : entry.to === 'UNDER_REVIEW' ? 'amber' : '';
+      const ico = el('div', `feed-ico ${cls}`, initials(driver.fullName));
+      const body = el('div', 'feed-body');
+      body.append(
+        el('div', 'feed-title', `${driver.fullName || driver.driverId.slice(0, 8)} → ${entry.to.replaceAll('_', ' ')}`),
+        el('div', 'feed-sub', `${entry.actor}: ${entry.reason || 'Status updated'}`)
+      );
+      const time = el('div', 'feed-time', fmtTime(entry.at));
+      item.append(ico, body, time);
+      item.onclick = () => openInspector(driver.driverId);
+      return item;
+    }));
+  }
+
+  // Notifications & Expiry Alerts
+  const notifs = [];
+  for (const d of state.drivers) {
+    for (const alert of (d.alerts || [])) {
+      notifs.push({ cls: 'amber', title: `${d.fullName || d.driverId.slice(0, 8)}: ${alert}`, sub: `Status: ${d.status}`, id: d.driverId });
+    }
+  }
+  for (const stuckId of f.stuckUnderReview) {
+    const d = state.drivers.find(x => x.driverId === stuckId);
+    notifs.push({ cls: 'purple', title: `Stuck > 48h in review: ${d?.fullName || stuckId.slice(0, 8)}`, sub: 'Needs admin decision', id: stuckId });
+  }
+  if (state.lastScan) {
+    notifs.unshift({
+      cls: 'green',
+      title: `Expiry scan complete (${state.lastScan.driversScanned} scanned)`,
+      sub: `Suspended: ${state.lastScan.suspended.length} · Warnings: ${state.lastScan.warningsSent}`
+    });
+  }
+  const badge = $('alertBadge');
+  const alertCount = notifs.filter(n => n.cls !== 'green').length;
+  badge.hidden = alertCount === 0;
+  badge.textContent = alertCount;
+
+  const notifFeed = $('notificationsFeed');
+  if (!notifs.length) {
+    notifFeed.replaceChildren(el('div', 'muted', 'No active document expiry alerts or stuck applications.'));
+  } else {
+    notifFeed.replaceChildren(...notifs.slice(0, 5).map(n => {
+      const item = el('div', 'feed-item');
+      item.append(el('div', `feed-ico ${n.cls}`, '!'));
+      const body = el('div', 'feed-body');
+      body.append(el('div', 'feed-title', n.title), el('div', 'feed-sub', n.sub));
+      item.append(body);
+      if (n.id) item.onclick = () => openInspector(n.id);
+      return item;
+    }));
+  }
+}
+
+// ---- Driver Onboarding Flow
+$('profExp').value = futureDate(3);
+$('docExp').value = futureDate(2);
+
+function renderDocListItem(doc) {
+  const li = document.createElement('li');
+  li.textContent = `${doc.type} v${doc.version} — ${doc.status}${doc.expiryDate ? ' (exp ' + doc.expiryDate + ')' : ''}`;
+  if (doc.fileRef && doc.fileRef.startsWith('/api/v1/drivers/')) {
+    const a = document.createElement('a');
+    a.className = 'file-link';
+    a.href = doc.fileRef;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = 'View File ↗';
+    li.append(a);
+  }
+  return li;
+}
+
+function renderOnboardingSummary(d) {
+  state.activeDriverId = d.driverId;
+  localStorage.setItem('ridex_driver_id', d.driverId);
+  $('activeDriverId').value = d.driverId;
+  $('docPrereqHint').hidden = d.status !== 'REGISTERED';
+  const pill = $('onbStatusPill');
+  pill.className = `status-pill st-${d.status}`;
+  pill.textContent = d.status.replaceAll('_', ' ');
+
+  const box = $('onbSummaryBody');
+  box.className = '';
+  box.replaceChildren();
+
+  const meta = el('div', '', '');
+  meta.append(
+    el('div', 'mono muted', `Driver ID: ${d.driverId}`),
+    el('p', '', `${d.fullName || 'Profile incomplete'} · ${d.city || 'No city'} · Licence: ${d.maskedLicenceNumber || '–'}`)
+  );
+  if (d.latestReason) {
+    meta.append(el('div', 'alert-box alert-err', `Latest note: ${d.latestReason}`));
+  }
+
+  const next = el('div', '', '');
+  next.append(el('strong', '', 'Next Steps'));
+  const ulNext = el('ul', 'clean');
+  (d.nextSteps || []).forEach(s => ulNext.append(el('li', '', s)));
+  next.append(ulNext);
+
+  const out = el('div', '', '');
+  if ((d.outstandingItems || []).length) {
+    out.style.marginTop = '12px';
+    out.append(el('strong', '', 'Outstanding Requirements'));
+    const ulOut = el('ul', 'clean');
+    d.outstandingItems.forEach(s => ulOut.append(el('li', '', s)));
+    out.append(ulOut);
+  }
+
+  const docsDiv = el('div', '', '');
+  docsDiv.style.marginTop = '12px';
+  docsDiv.append(el('strong', '', `Documents (${(d.documents || []).filter(x => x.status !== 'SUPERSEDED').length} active)`));
+  const ulDocs = el('ul', 'clean');
+  (d.documents || []).forEach(doc => ulDocs.append(renderDocListItem(doc)));
+  docsDiv.append(ulDocs);
+
+  const vehDiv = el('div', '', '');
+  vehDiv.style.marginTop = '12px';
+  vehDiv.append(el('strong', '', `Vehicles (${(d.vehicles || []).length})`));
+  const ulVeh = el('ul', 'clean');
+  (d.vehicles || []).forEach(v => ulVeh.append(el('li', '', `${v.type}: ${v.registrationNumber}${v.model ? ' (' + v.model + ')' : ''}`)));
+  vehDiv.append(ulVeh);
+
+  box.append(meta, next, out, docsDiv, vehDiv);
+}
+
+async function runOnbAction(fn, okMsg) {
+  setBanner($('onbFeedback'), '');
+  try {
+    const summary = await fn();
+    renderOnboardingSummary(summary);
+    if (okMsg) setBanner($('onbFeedback'), okMsg, true);
+    refreshAll();
+  } catch (err) {
+    setBanner($('onbFeedback'), err.message, false);
+  }
+}
+
+$('btnRegister').onclick = () => runOnbAction(
+  () => apiCall('POST', '/drivers', { phone: $('regPhone').value, email: $('regEmail').value }),
+  'Driver registered! Complete profile next.'
+);
+
+$('btnLoadDriver').onclick = () => {
+  const id = $('activeDriverId').value.trim();
+  if (!id) return;
+  runOnbAction(() => apiCall('GET', `/drivers/${id}/onboarding-status`), 'Loaded driver status.');
+};
+
+$('btnSaveProfile').onclick = () => {
+  const id = $('activeDriverId').value.trim();
+  runOnbAction(() => apiCall('PUT', `/drivers/${id}/profile`, {
+    fullName: $('profName').value, city: $('profCity').value,
+    licenceNumber: $('profLic').value, licenceExpiry: $('profExp').value
+  }), 'Profile saved.');
+};
+
+function updateSelectedFileDisplay() {
+  const f = $('docFile').files[0];
+  if (f) {
+    $('docFileLabel').textContent = f.name;
+    $('docFileMeta').textContent = `${(f.size / 1024).toFixed(1)} KB · ready to upload`;
+  } else {
+    $('docFileLabel').textContent = 'Click or drag a file here to upload';
+    $('docFileMeta').textContent = 'PDF, PNG, JPG, JPEG, or WEBP (max 10 MB)';
+  }
+}
+$('docFile').addEventListener('change', updateSelectedFileDisplay);
+
+const dz = $('docDropzone');
+['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+dz.addEventListener('drop', e => {
+  if (e.dataTransfer?.files?.length) {
+    $('docFile').files = e.dataTransfer.files;
+    updateSelectedFileDisplay();
+  }
+});
+
+function syncDocExpiryInput() {
+  const needsExp = ['DRIVING_LICENCE', 'VEHICLE_RC', 'INSURANCE', 'PERMIT'].includes($('docType').value);
+  $('docExp').disabled = !needsExp;
+}
+$('docType').addEventListener('change', syncDocExpiryInput);
+syncDocExpiryInput();
+
+$('btnUploadDoc').onclick = () => {
+  const id = $('activeDriverId').value.trim();
+  if (!id) {
+    setBanner($('onbFeedback'), 'Register or load a Driver UUID first.', false);
+    return;
+  }
+  const type = $('docType').value;
+  const needsExp = ['DRIVING_LICENCE', 'VEHICLE_RC', 'INSURANCE', 'PERMIT'].includes(type);
+  const file = $('docFile').files[0];
+  if (file) {
+    const fd = new FormData();
+    fd.append('type', type);
+    fd.append('file', file);
+    if (needsExp && $('docExp').value) fd.append('expiryDate', $('docExp').value);
+    runOnbAction(async () => {
+      const res = await apiUpload(`/drivers/${id}/documents/upload`, fd);
+      $('docFile').value = '';
+      updateSelectedFileDisplay();
+      return res;
+    }, `Uploaded file for ${type}.`);
+    return;
+  }
+  const ref = $('docRef').value.trim();
+  if (!ref) {
+    setBanner($('onbFeedback'), 'Please choose a file to upload (or enter a storage key).', false);
+    return;
+  }
+  runOnbAction(() => apiCall('POST', `/drivers/${id}/documents`, {
+    type, fileRef: ref, expiryDate: needsExp ? ($('docExp').value || null) : null
+  }), `Uploaded ${type}.`);
+};
+
+$('btnAddVehicle').onclick = () => {
+  const id = $('activeDriverId').value.trim();
+  runOnbAction(() => apiCall('POST', `/drivers/${id}/vehicles`, {
+    type: $('vehType').value, registrationNumber: $('vehReg').value, model: $('vehModel').value
+  }), 'Vehicle added.');
+};
+
+$('btnSubmitApp').onclick = () => {
+  const id = $('activeDriverId').value.trim();
+  runOnbAction(() => apiCall('POST', `/drivers/${id}/submit`), 'Application submitted for review!');
+};
+
+// ---- Review Queue & Inspector
+const filterChips = $('statusFilterChips');
+filterChips.replaceChildren(...STATUSES.map(st => {
+  const b = el('button', 'chip' + (st === state.selectedQueueStatus ? ' on' : ''), st.replaceAll('_', ' '));
+  b.onclick = () => {
+    state.selectedQueueStatus = st;
+    filterChips.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
+    renderQueue();
+  };
+  return b;
+}));
+
+const DOC_TYPES = ['DRIVING_LICENCE','VEHICLE_RC','INSURANCE','PERMIT','ID_PROOF','PROFILE_PHOTO'];
+const flaggedDocs = new Set();
+$('docFlagChips').replaceChildren(...DOC_TYPES.map(t => {
+  const b = el('button', 'chip', t);
+  b.onclick = () => {
+    if (flaggedDocs.has(t)) flaggedDocs.delete(t); else flaggedDocs.add(t);
+    b.classList.toggle('on', flaggedDocs.has(t));
+  };
+  return b;
+}));
+
+function renderQueue() {
+  const filtered = state.drivers.filter(d => d.status === state.selectedQueueStatus);
+  const tbody = $('queueTableBody');
+  if (!filtered.length) {
+    const tr = tbody.insertRow();
+    const td = tr.insertCell(); td.colSpan = 7; td.className = 'muted';
+    td.textContent = `No applications currently in ${state.selectedQueueStatus.replaceAll('_', ' ')}.`;
+    return;
+  }
+  tbody.replaceChildren(...filtered.map(d => {
+    const tr = document.createElement('tr');
+    const activeDocs = (d.documents || []).filter(x => x.status !== 'SUPERSEDED').length;
+    const lastAt = d.history?.length ? d.history[d.history.length - 1].at : '';
+    tr.insertCell().textContent = d.fullName || 'Unnamed';
+    tr.insertCell().textContent = d.city || '–';
+    tr.insertCell().append(statusPill(d.status));
+    tr.insertCell().textContent = `${activeDocs} active`;
+    tr.insertCell().textContent = (d.vehicles || []).map(v => `${v.type} ${v.registrationNumber}`).join(', ') || '–';
+    tr.insertCell().textContent = fmtDate(lastAt);
+    const btn = el('button', 'btn btn-primary btn-sm', 'Inspect');
+    btn.onclick = () => openInspector(d.driverId);
+    tr.insertCell().append(btn);
+    return tr;
+  }));
+}
+
+function openInspector(driverId) {
+  const d = state.drivers.find(x => x.driverId === driverId);
+  if (!d) return;
+  state.inspectedId = driverId;
+  state.selectedQueueStatus = d.status;
+  filterChips.querySelectorAll('.chip').forEach((c, idx) => c.classList.toggle('on', STATUSES[idx] === d.status));
+  renderQueue();
+  renderInspector(d);
+  switchView('review');
+}
+
+function renderInspector(d) {
+  $('inspectorGrid').hidden = false;
+  $('inspTitle').textContent = d.fullName || 'Driver Inspector';
+  $('inspUuid').textContent = d.driverId;
+  const st = $('inspStatus');
+  st.className = `status-pill st-${d.status}`;
+  st.textContent = d.status.replaceAll('_', ' ');
+
+  const det = $('inspDetails');
+  det.replaceChildren();
+  det.append(el('p', '', `City: ${d.city || '–'} · Licence: ${d.maskedLicenceNumber || '–'}`));
+  if ((d.alerts || []).length) {
+    det.append(el('div', 'alert-box alert-err', 'Expiry Alerts:\n• ' + d.alerts.join('\n• ')));
+  }
+
+  const docH = el('strong', '', 'Documents');
+  docH.style.display = 'block'; docH.style.marginTop = '10px';
+  const docUl = el('ul', 'clean');
+  (d.documents || []).forEach(doc => docUl.append(renderDocListItem(doc)));
+  det.append(docH, docUl);
+
+  const histH = el('strong', '', 'Audit History');
+  histH.style.display = 'block'; histH.style.marginTop = '12px';
+  const histUl = el('ul', 'clean');
+  (d.history || []).forEach(h => histUl.append(el('li', '', `${fmtTime(h.at)} · ${h.from || 'NEW'} → ${h.to} (${h.actor}: ${h.reason})`)));
+  det.append(histH, histUl);
+}
+
+document.querySelectorAll('[data-admin-act]').forEach(btn => {
+  btn.onclick = async () => {
+    if (!state.inspectedId) return;
+    setBanner($('adminActionFeedback'), '');
+    const act = btn.dataset.adminAct;
+    const reason = $('adminActionReason').value.trim();
+    let body = null;
+    if (act === 'reject' || act === 'request-info') {
+      body = { reason, documents: Array.from(flaggedDocs) };
+    } else if (act === 'suspend' || act === 'deactivate') {
+      body = { reason };
+    }
+    try {
+      const updated = await apiCall('POST', `/admin/applications/${state.inspectedId}/${act}`, body, true);
+      flaggedDocs.clear();
+      $('docFlagChips').querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+      $('adminActionReason').value = '';
+      setBanner($('adminActionFeedback'), `Action "${act}" succeeded → ${updated.status}`, true);
+      await refreshAll();
+    } catch (err) {
+      setBanner($('adminActionFeedback'), err.message, false);
+    }
+  };
+});
+
+$('btnLoadBrief').onclick = async () => {
+  if (!state.inspectedId) return;
+  const out = $('briefBody');
+  out.className = 'muted'; out.textContent = 'Loading AI brief...';
+  try {
+    const b = await apiCall('GET', `/admin/applications/${state.inspectedId}/ai-brief`, null, true);
+    out.className = '';
+    out.replaceChildren();
+    const head = el('div', 'row', '');
+    head.append(
+      el('strong', '', `Risk: ${b.risk.score}/100 (${b.risk.level})`),
+      el('span', 'status-pill st-UNDER_REVIEW', `Suggests: ${b.risk.recommendation}`),
+      el('span', 'muted', `by ${b.generatedBy}`)
+    );
+    const meter = el('div', `meter ${b.risk.level}`);
+    const fill = el('div'); fill.style.width = b.risk.score + '%';
+    meter.append(fill);
+    const sum = el('p', '', b.summary);
+    const chkH = el('strong', '', 'Reviewer Checklist');
+    const chk = el('ul', 'clean');
+    b.checklist.forEach(item => chk.append(el('li', '', item)));
+    const facH = el('strong', '', 'Risk Factors'); facH.style.display = 'block'; facH.style.marginTop = '10px';
+    const fac = el('ul', 'clean');
+    (b.risk.factors.length ? b.risk.factors.map(f => `${f.description} (+${f.points}, ${f.severity})`) : ['No risk factors found'])
+      .forEach(t => fac.append(el('li', '', t)));
+    const disc = el('p', 'muted', b.disclaimer);
+    out.append(head, meter, sum, chkH, chk, facH, fac, disc);
+  } catch (err) {
+    out.className = 'alert-box alert-err'; out.textContent = err.message;
+  }
+};
+
+$('btnDraftMsg').onclick = async () => {
+  if (!state.inspectedId) return;
+  const out = $('draftResult');
+  out.className = 'muted'; out.textContent = 'Generating draft...';
+  try {
+    const res = await apiCall('POST', `/admin/applications/${state.inspectedId}/ai-draft`, {
+      decision: $('draftDecision').value, note: $('adminActionReason').value
+    }, true);
+    out.className = '';
+    out.replaceChildren(
+      el('div', 'msg bot', res.message),
+      el('div', 'muted', `Generated by ${res.generatedBy}`)
+    );
+  } catch (err) {
+    out.className = 'alert-box alert-err'; out.textContent = err.message;
+  }
+};
+
+// ---- Directory
+function renderDirectory() {
+  const q = $('driverSearch').value.trim().toLowerCase();
+  const list = state.drivers.filter(d => !q
+    || (d.fullName || '').toLowerCase().includes(q)
+    || (d.city || '').toLowerCase().includes(q)
+    || d.status.toLowerCase().includes(q)
+    || d.driverId.toLowerCase().includes(q));
+  const tbody = $('allDriversBody');
+  if (!list.length) {
+    const tr = tbody.insertRow();
+    const td = tr.insertCell(); td.colSpan = 7; td.className = 'muted'; td.textContent = 'No matching drivers.';
+    return;
+  }
+  tbody.replaceChildren(...list.map(d => {
+    const tr = document.createElement('tr');
+    const pct = PROGRESS_MAP[d.status] || 15;
+    tr.insertCell().textContent = `${d.fullName || 'Unnamed'} (${d.city || '–'})`;
+    tr.insertCell().textContent = d.maskedLicenceNumber || '–';
+    tr.insertCell().append(statusPill(d.status));
+    tr.insertCell().textContent = `${pct}%`;
+    tr.insertCell().textContent = (d.vehicles || []).map(v => v.registrationNumber).join(', ') || '–';
+    tr.insertCell().textContent = (d.alerts || []).length ? `${d.alerts.length} alert(s)` : 'OK';
+    const btn = el('button', 'btn btn-ghost btn-sm', 'Open');
+    btn.onclick = () => openInspector(d.driverId);
+    tr.insertCell().append(btn);
+    return tr;
+  }));
+}
+$('driverSearch').addEventListener('input', renderDirectory);
+
+// ---- Driver Copilot
+function syncDriverSelects() {
+  const sel = $('copilotDriverSelect');
+  const prev = sel.value || state.activeDriverId;
+  sel.replaceChildren(...state.drivers.map(d => {
+    const opt = document.createElement('option');
+    opt.value = d.driverId;
+    opt.textContent = `${d.fullName || 'Unnamed'} (${d.status}) · ${d.driverId.slice(0, 8)}`;
+    return opt;
+  }));
+  if (prev && state.drivers.some(d => d.driverId === prev)) sel.value = prev;
+}
+
+function renderCopilotChips(items) {
+  $('copilotChips').replaceChildren(...items.map(q => {
+    const b = el('button', 'chip', q);
+    b.onclick = () => { $('copilotInput').value = q; $('copilotSendBtn').click(); };
+    return b;
+  }));
+}
+renderCopilotChips(['What is my status?', 'What should I do next?', 'Which documents are missing?', 'Do any documents expire soon?']);
+
+$('copilotSendBtn').onclick = async () => {
+  const id = $('copilotDriverSelect').value;
+  const q = $('copilotInput').value.trim();
+  if (!id || !q) return;
+  $('copilotErr').hidden = true;
+  const chat = $('copilotChat');
+  chat.append(el('div', 'msg me', q));
+  $('copilotInput').value = '';
+  try {
+    const ans = await apiCall('POST', `/drivers/${id}/assistant`, { question: q });
+    chat.append(el('div', 'msg bot', `${ans.answer}\n\n— ${ans.generatedBy}`));
+    chat.scrollTop = chat.scrollHeight;
+    if (ans.suggestedQuestions?.length) renderCopilotChips(ans.suggestedQuestions);
+  } catch (err) {
+    setBanner($('copilotErr'), err.message, false);
+  }
+};
+$('copilotInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('copilotSendBtn').click(); });
+
+// ---- Expiry & Ops
+function renderOps() {
+  const f = state.funnel;
+  if (!f) return;
+  const tbody = $('funnelTableBody');
+  tbody.replaceChildren(...Object.entries(f.byStatus).map(([k, v]) => {
+    const tr = document.createElement('tr');
+    tr.insertCell().append(statusPill(k));
+    tr.insertCell().textContent = v;
+    return tr;
+  }));
+  const stuck = $('stuckList');
+  if (!f.stuckUnderReview.length) {
+    stuck.replaceChildren(el('li', 'muted', 'No applications stuck over 48 hours.'));
+  } else {
+    stuck.replaceChildren(...f.stuckUnderReview.map(id => el('li', 'mono', id)));
+  }
+}
+
+async function triggerExpiryScan() {
+  try {
+    const res = await apiCall('POST', '/admin/maintenance/expiry-scan', null, true);
+    state.lastScan = res;
+    setBanner($('opsScanOut'), `Scanned: ${res.driversScanned} active · Suspended: ${res.suspended.length} · Warnings sent: ${res.warningsSent}`, true);
+    await refreshAll();
+  } catch (err) {
+    setBanner($('opsScanOut'), err.message, false);
+  }
+}
+$('opsScanBtn').onclick = triggerExpiryScan;
+$('quickScanBtn').onclick = triggerExpiryScan;
+$('opsRefreshBtn').onclick = refreshAll;
+$('refreshBtn').onclick = refreshAll;
+
+async function initSession() {
+  const tok = localStorage.getItem('ridex_auth_token');
+  if (!tok) { window.location.href = '/login.html'; return; }
+  try {
+    const me = await apiCall('GET', '/auth/me');
+    state.account = me;
+    $('accountRoleLabel').textContent = `${me.role} · ${me.email}`;
+    $('adminId').value = me.fullName;
+    if (me.role === 'DRIVER') {
+      $('adminId').readOnly = true;
+      if (me.driverId) {
+        state.activeDriverId = me.driverId;
+        localStorage.setItem('ridex_driver_id', me.driverId);
+        $('activeDriverId').value = me.driverId;
+      }
+      $('profName').value = me.fullName || '';
+      $('regEmail').value = me.email || '';
+      $('regPhone').value = me.phone || '';
+      ['home','review','drivers','ops'].forEach(v => {
+        const b = document.querySelector(`nav .nav-btn[data-view="${v}"]`);
+        if (b) b.hidden = true;
+      });
+      const aiLink = document.querySelector('a.nav-btn[href="/ai-assistant.html"]');
+      if (aiLink) aiLink.hidden = true;
+      $('bellBtn').hidden = true;
+      document.querySelector('.meta-pill').hidden = true;
+      switchView('onboarding');
+    }
+    updateGreeting();
+    await refreshAll();
+  } catch {
+    localStorage.removeItem('ridex_auth_token');
+    localStorage.removeItem('ridex_account');
+    window.location.href = '/login.html';
+  }
+}
+
+initSession();
+</script>
+</body>
+</html>

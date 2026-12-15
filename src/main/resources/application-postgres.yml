@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/driver_onboarding}
+    username: ${DB_USER:onboarding}
+    password: ${DB_PASSWORD:onboarding}
+  flyway:
+    enabled: true
+
+onboarding:
+  pii-key: ${ONBOARDING_PII_KEY:}      # Base64, 32 bytes. Generate: openssl rand -base64 32

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RideX · Sign In / Sign Up</title>
+<style>
+  :root {
+    --bg-outer: linear-gradient(135deg, #dce5ff 0%, #eef2ff 50%, #d9e4ff 100%);
+    --navy-top: #04102d;
+    --navy-bot: #091d4a;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --blue: #2563eb;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --green: #16a34a;
+    --green-soft: #eafaf0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100vh; background: var(--bg-outer); color: var(--ink); }
+  body { display: grid; place-items: center; padding: 20px; }
+
+  .auth-card {
+    width: 100%; max-width: 920px; background: var(--card); border-radius: 22px; overflow: hidden;
+    display: grid; grid-template-columns: 360px 1fr;
+    box-shadow: 0 24px 60px rgba(11, 28, 72, 0.16); border: 1px solid rgba(255,255,255,0.85);
+  }
+
+  .brand-pane {
+    background: linear-gradient(180deg, var(--navy-top) 0%, var(--navy-bot) 100%);
+    color: #e2e8f0; padding: 36px 30px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+  }
+  .brand-title { font-size: 18px; font-weight: 700; color: #fff; }
+  .brand-sub { font-size: 12px; color: #94a3b8; }
+
+  .hero h1 { font-size: 24px; line-height: 1.25; color: #fff; margin: 0 0 12px; }
+  .hero p { font-size: 13.5px; color: #94a3b8; line-height: 1.55; margin: 0 0 22px; }
+  .bullets { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+  .bullets li { display: flex; align-items: center; gap: 10px; color: #cbd5e1; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #3b82f6; flex-shrink: 0; }
+
+  .form-pane { padding: 36px 38px; display: flex; flex-direction: column; justify-content: center; }
+  .tabs {
+    display: inline-grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #f1f5f9;
+    padding: 4px; border-radius: 12px; margin-bottom: 24px;
+  }
+  .tabs button {
+    border: 0; background: transparent; padding: 9px 16px; border-radius: 9px;
+    font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer;
+  }
+  .tabs button.on { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
+
+  .role-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .role-btn {
+    border: 1px solid var(--line); background: #fff; padding: 9px 12px; border-radius: 10px;
+    font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; text-align: center;
+  }
+  .role-btn.on { border-color: var(--blue); background: #eff6ff; color: var(--blue); }
+
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .field label { font-size: 12.5px; font-weight: 600; color: #334155; }
+  input {
+    font: inherit; font-size: 14px; padding: 10px 13px; border: 1px solid var(--line);
+    border-radius: 10px; background: #fff; color: var(--ink); outline: none; transition: border-color .15s;
+  }
+  input:focus { border-color: var(--blue); }
+
+  .submit-btn {
+    width: 100%; border: 0; background: var(--blue); color: #fff; padding: 11px 16px;
+    border-radius: 11px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    margin-top: 6px; transition: background .15s;
+  }
+  .submit-btn:hover:not(:disabled) { background: #1d4ed8; }
+  .submit-btn:disabled { opacity: 0.6; cursor: wait; }
+
+  .alert {
+    padding: 10px 13px; border-radius: 10px; font-size: 12.5px; margin-top: 14px; white-space: pre-wrap;
+  }
+  .alert.err { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+  .alert.ok { background: var(--green-soft); color: var(--green); border: 1px solid #bbf7d0; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 14px; line-height: 1.45; }
+
+  @media (max-width: 780px) {
+    .auth-card { grid-template-columns: 1fr; }
+    .brand-pane { padding: 24px; gap: 18px; }
+    .form-pane { padding: 26px 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="auth-card">
+  <div class="brand-pane">
+    <div class="brand">
+      <div class="brand-badge">RDX</div>
+      <div>
+        <div class="brand-title">RideX Ops</div>
+        <div class="brand-sub">Driver Onboarding Platform</div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <h1>Access your RideX account</h1>
+      <p>Sign in to continue your driver application or manage the onboarding review queue, AI briefs, and expiry operations.</p>
+      <ul class="bullets">
+        <li><span class="dot"></span> Database-backed accounts &amp; persistent sessions</li>
+        <li><span class="dot"></span> Driver onboarding wizard &amp; AI Copilot</li>
+        <li><span class="dot"></span> Admin review queue &amp; Requesty AI assistant</li>
+      </ul>
+    </div>
+
+    <div class="brand-sub">Secured with salted PBKDF2 &amp; bearer sessions</div>
+  </div>
+
+  <div class="form-pane">
+    <div class="tabs">
+      <button type="button" class="on" id="tabLogin">Sign In</button>
+      <button type="button" id="tabSignup">Sign Up</button>
+    </div>
+
+    <!-- SIGN IN FORM -->
+    <form id="loginForm">
+      <div class="field">
+        <label for="inEmail">Email Address</label>
+        <input id="inEmail" type="email" required placeholder="you@example.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="inPass">Password</label>
+        <input id="inPass" type="password" required placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="submit-btn" id="loginBtn" type="submit">Sign In</button>
+      <p class="hint">New to RideX? Switch to <strong>Sign Up</strong> to create a Driver or Admin account stored in the database.</p>
+    </form>
+
+    <!-- SIGN UP FORM -->
+    <form id="signupForm" hidden>
+      <div class="field" style="margin-bottom:8px"><label>Account Role</label></div>
+      <div class="role-toggle">
+        <button type="button" class="role-btn on" data-role="DRIVER">Driver</button>
+        <button type="button" class="role-btn" data-role="ADMIN">Admin</button>
+      </div>
+      <div class="field">
+        <label for="upName">Full Name</label>
+        <input id="upName" required placeholder="Arun Kumar" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="upEmail">Email Address</label>
+        <input id="upEmail" type="email" required placeholder="arun@example.com" autocomplete="email">
+      </div>
+      <div class="field" id="phoneWrap">
+        <label for="upPhone">Mobile Number (10-digit Indian mobile)</label>
+        <input id="upPhone" placeholder="9876543210" autocomplete="tel">
+      </div>
+      <div class="field">
+        <label for="upPass">Password (min 6 characters)</label>
+        <input id="upPass" type="password" required minlength="6" placeholder="Create a password" autocomplete="new-password">
+      </div>
+      <button class="submit-btn" id="signupBtn" type="submit">Create Account</button>
+    </form>
+
+    <div id="authMsg" class="alert" hidden></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let selectedRole = 'DRIVER';
+
+function showMsg(text, ok = false) {
+  const el = $('authMsg');
+  if (!text) { el.hidden = true; return; }
+  el.hidden = false;
+  el.className = 'alert ' + (ok ? 'ok' : 'err');
+  el.textContent = text;
+}
+
+function saveSessionAndGo(data) {
+  localStorage.setItem('ridex_auth_token', data.token);
+  localStorage.setItem('ridex_account', JSON.stringify(data));
+  if (data.driverId) localStorage.setItem('ridex_driver_id', data.driverId);
+  else localStorage.removeItem('ridex_driver_id');
+  window.location.href = '/';
+}
+
+// Redirect immediately if a valid session already exists
+(async () => {
+  const tok = localStorage.getItem('ridex_auth_token');
+  if (!tok) return;
+  try {
+    const res = await fetch('/api/v1/auth/me', { headers: { 'Authorization': 'Bearer ' + tok } });
+    if (res.ok) {
+      const me = await res.json();
+      saveSessionAndGo(me);
+    } else {
+      localStorage.removeItem('ridex_auth_token');
+      localStorage.removeItem('ridex_account');
+    }
+  } catch {}
+})();
+
+$('tabLogin').onclick = () => {
+  $('tabLogin').classList.add('on'); $('tabSignup').classList.remove('on');
+  $('loginForm').hidden = false; $('signupForm').hidden = true; showMsg('');
+};
+$('tabSignup').onclick = () => {
+  $('tabSignup').classList.add('on'); $('tabLogin').classList.remove('on');
+  $('signupForm').hidden = false; $('loginForm').hidden = true; showMsg('');
+};
+
+document.querySelectorAll('.role-btn').forEach(b => {
+  b.onclick = () => {
+    selectedRole = b.dataset.role;
+    document.querySelectorAll('.role-btn').forEach(x => x.classList.toggle('on', x === b));
+    $('phoneWrap').hidden = selectedRole !== 'DRIVER';
+    $('upPhone').required = selectedRole === 'DRIVER';
+  };
+});
+$('upPhone').required = true;
+
+async function postJson(url, body) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const errs = Array.isArray(data.errors) ? '\n• ' + data.errors.join('\n• ') : '';
+    throw new Error((data.detail || data.title || res.statusText) + errs);
+  }
+  return data;
+}
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault(); showMsg(''); $('loginBtn').disabled = true;
+  try {
+    const data = await postJson('/api/v1/auth/login', {
+      email: $('inEmail').value.trim(),
+      password: $('inPass').value
+    });
+    saveSessionAndGo(data);
+  } catch (err) {
+    showMsg(err.message);
+  } finally {
+    $('loginBtn').disabled = false;
+  }
+};
+
+$('signupForm').onsubmit = async e => {
+  e.preventDefault(); showMsg(''); $('signupBtn').disabled = true;
+  try {
+    const data = await postJson('/api/v1/auth/signup', {
+      fullName: $('upName').value.trim(),
+      email: $('upEmail').value.trim(),
+      phone: selectedRole === 'DRIVER' ? $('upPhone').value.trim() : null,
+      password: $('upPass').value,
+      role: selectedRole
+    });
+    saveSessionAndGo(data);
+  } catch (err) {
+    showMsg(err.message);
+  } finally {
+    $('signupBtn').disabled = false;
+  }
+};
+</script>
+</body>
+</html>
